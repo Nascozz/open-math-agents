@@ -15,6 +15,11 @@ Tate–Shafarevich subgroup in the pinned Formal Conjectures definition.
   principal in the geometric-point coefficients at every finite and infinite
   place in the registered definition.
 
+The final square-class certificate represents the lifting character by a
+square root of a nonzero element of the number field. It also proves
+that the original class vanishes exactly when the lifting character
+is principal in the global geometric-point coefficients.
+
 This is the cohomological part of the descent. Determining which
 locally admissible characters become principal over the base field
 remains the arithmetic step.
@@ -26,7 +31,8 @@ Then copy these Lean files to the checkout root and run:
 
 ```sh
 export LEAN_PATH="$PWD"
-for module in   OMABSDContinuousCrossed OMABSDGeometricContinuous OMABSDCrossedClasses   OMABSDCrossedNaturality OMABSDContinuousExactOne OMABSDContinuousKernel   OMABSDIsogenyCohomology OMABSDDescentLocal; do
+for module in   OMABSDContinuousCrossed OMABSDGeometricContinuous OMABSDCrossedClasses   OMABSDCrossedNaturality OMABSDContinuousExactOne OMABSDContinuousKernel   OMABSDIsogenyCohomology OMABSDDescentLocal \
+  OMABSDQuadraticCharacter OMABSDDiscreteQuadraticSign OMABSDSquareClassDescent; do
   lake env lean -o "${module}.olean" "${module}.lean" || exit 1
 done
 ```

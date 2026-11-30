@@ -62,14 +62,12 @@ theorem shaForward_eq_zero_iff (a b : K) (hb : b ≠ 0) (hD : a ^ 2 - 4 * b ≠ 
   exact mapOne_kernel_eq_zero_iff p (geometric_forward_surjective a b hb hD)
     (continuous_point_action _) (continuous_point_action _) z.val
 
-theorem kernel_action_trivial (a b : K) (hb : b ≠ 0) (hD : a ^ 2 - 4 * b ≠ 0)
-    (σ : Field.absoluteGaloisGroup K)
+theorem kernel_point_cases (a b : K) (hb : b ≠ 0) (hD : a ^ 2 - 4 * b ≠ 0)
     (z : kernelRepresentation (forwardCoefficients a b hb hD)) :
-    (kernelRepresentation (forwardCoefficients a b hb hD)).ρ σ z = z := by
-  apply Subtype.ext
-  change Point.map (W' := C a b) σ.toAlgHom z.val = z.val
-  apply (e₁ a b).injective
-  refine (e₁_map a b σ z.val).trans ?_
+    let hB : ι b ≠ 0 := (map_ne_zero ι).mpr hb
+    let hD' : (ι a) ^ 2 - 4 * ι b ≠ 0 := by
+      simpa only [map_sub, map_pow, map_mul, map_ofNat] using (map_ne_zero ι).mpr hD
+    e₁ a b z.val = 0 ∨ e₁ a b z.val = kernelPoint (ι a) (ι b) hB hD' := by
   have hB : ι b ≠ 0 := (map_ne_zero ι).mpr hb
   have hD' : (ι a) ^ 2 - 4 * ι b ≠ 0 := by
     simpa only [map_sub, map_pow, map_mul, map_ofNat] using (map_ne_zero ι).mpr hD
@@ -81,11 +79,21 @@ theorem kernel_action_trivial (a b : K) (hb : b ≠ 0) (hD : a ^ 2 - 4 * b ≠ 0
           (forward (ι a) (ι b) hB hD' (e₁ a b z.val)))
         rw [AddEquiv.apply_symm_apply]
       _ = 0 := by rw [hz, map_zero]
-  rcases (forward_eq_zero_iff (ι a) (ι b) hB hD' _).mp hforward with h | h
+  exact (forward_eq_zero_iff (ι a) (ι b) hB hD' _).mp hforward
+
+theorem kernel_action_trivial (a b : K) (hb : b ≠ 0) (hD : a ^ 2 - 4 * b ≠ 0)
+    (σ : Field.absoluteGaloisGroup K)
+    (z : kernelRepresentation (forwardCoefficients a b hb hD)) :
+    (kernelRepresentation (forwardCoefficients a b hb hD)).ρ σ z = z := by
+  apply Subtype.ext
+  change Point.map (W' := C a b) σ.toAlgHom z.val = z.val
+  apply (e₁ a b).injective
+  refine (e₁_map a b σ z.val).trans ?_
+  rcases kernel_point_cases a b hb hD z with h | h
   · rw [h, map_zero]
   · rw [h]
     apply xy_injective
-    rw [xy_gal (K := K) (show L ≃ₐ[K] L from σ) a b (kernelPoint (ι a) (ι b) hB hD')]
+    rw [xy_gal (K := K) (show L ≃ₐ[K] L from σ) a b _]
     simp [xy, kernelPoint]
     exact map_zero (show L ≃ₐ[K] L from σ)
 
